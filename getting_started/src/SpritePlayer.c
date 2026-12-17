@@ -23,25 +23,31 @@ const UINT8 walk_player[] = {2, 1, 2};
 UINT8 vertical_collision = 0;
 UINT8 ground_collision = 0;
 UINT8 jumping_frames = 0;
-UINT8 jumping_velocity = 0;
+UINT8 horizontal_speed = 0;
+INT8 jumping_velocity = 0;
 
 // delta_time will be 0 if the frame rate is about 60fps, otherwise 1
 void PlayerMovement() {
   CUSTOM_DATA *player = (CUSTOM_DATA *)THIS->custom_data;
 
+  // JUMPING
   if (KEY_TICKED(J_A) && player->on_ground) {
-    jumping_frames = 10;
+    jumping_frames = 12;
+    jumping_velocity = -16;
     player->on_ground = false;
   }
 
   if (jumping_frames > 0) {
-    jumping_velocity = -4;
+    if (jumping_velocity < -1) {
+      jumping_velocity += 1;
+    }
     jumping_frames--;
   } else {
     jumping_velocity = 0;
   }
 
-  player->vy = GRAVITY + jumping_velocity;
+  // Each unit velocity is 0,5px, that why I'm dividing it
+  player->vy = GRAVITY + jumping_velocity / 2;
 
   vertical_collision = TranslateSprite(THIS, 0, player->vy << delta_time);
 
@@ -67,16 +73,21 @@ void PlayerMovement() {
     }
   }
 
+  if (KEY_PRESSED(J_B)) {
+    horizontal_speed = 2;
+  } else {
+    horizontal_speed = 1;
+  }
+
   if (KEY_PRESSED(J_LEFT)) {
-    player->vx = -1;
+    player->vx = -1 * horizontal_speed;
   } else if (KEY_PRESSED(J_RIGHT)) {
-    player->vx = 1;
+    player->vx = 1 * horizontal_speed;
   } else {
     player->vx = 0;
   }
 
   if (keys == 0 || KEY_PRESSED(J_DOWN) || KEY_PRESSED(J_UP)) {
-    player->vx = 0;
     SetSpriteAnim(THIS, idle_player, 10);
   } else {
     SetSpriteAnim(THIS, walk_player, 10);
