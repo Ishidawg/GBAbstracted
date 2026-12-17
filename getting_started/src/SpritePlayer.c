@@ -5,13 +5,8 @@
 #include "SpriteManager.h"
 #include "ZGBMain.h"
 #include <stdbool.h>
-#include <stdio.h>
-
-// #define GRAVITY(height, time) ((2 * height) / (time * time))
-// #define INITIAL_V(height, time) ((2 * height) / time)
 
 #define GRAVITY 1
-#define JUMP_HEIGHT -10
 
 typedef struct {
   INT8 vx; // horizontal velocity
@@ -27,25 +22,26 @@ const UINT8 walk_player[] = {2, 1, 2};
 
 UINT8 vertical_collision = 0;
 UINT8 ground_collision = 0;
-
-// INT8 gravity = GRAVITY(10, 2);
-// INT8 initial_v = INITIAL_V(10, 2); // NEED TO BE NEGATIVE
+UINT8 jumping_frames = 0;
+UINT8 jumping_velocity = 0;
 
 // delta_time will be 0 if the frame rate is about 60fps, otherwise 1
 void PlayerMovement() {
   CUSTOM_DATA *player = (CUSTOM_DATA *)THIS->custom_data;
 
   if (KEY_TICKED(J_A) && player->on_ground) {
-    // printf("vy: %d\n", player->vy);
-    // printf("ground: %d\n", player->on_ground);
-    player->vy = JUMP_HEIGHT;
+    jumping_frames = 10;
     player->on_ground = false;
   }
 
-  // If in the air and and if it's velocity is negative
-  if (!player->on_ground) {
-    player->vy += GRAVITY;
+  if (jumping_frames > 0) {
+    jumping_velocity = -4;
+    jumping_frames--;
+  } else {
+    jumping_velocity = 0;
   }
+
+  player->vy = GRAVITY + jumping_velocity;
 
   vertical_collision = TranslateSprite(THIS, 0, player->vy << delta_time);
 
@@ -68,35 +64,8 @@ void PlayerMovement() {
     if (ground_collision) {
       player->on_ground = true;
       player->vy = 0;
-    } else {
-      TranslateSprite(THIS, 0, -1);
     }
   }
-
-  // if (player->vy < 0) {
-  //   player->vy = 0;
-  // } else if (player->vy > 0) {
-  //   player->vy = 0;
-  //   player->on_ground = false;
-  // }
-
-  // player->vy += gravity << delta_time;
-  // THIS->y += player->vy << delta_time;
-
-  // if (player->vy < MAX_FALL_SPEED) {
-  //   player->vy += GRAVITY;
-  // }
-  // if (TranslateSprite(THIS, 0, player->vy << delta_time)) {
-  //   on_ground = player->vy > 0;
-  //   player->vy = 0;
-  // } else {
-  //   on_ground = false;
-  // }
-
-  // if (TranslateSprite(THIS, 0, player->vy << delta_time)) {
-  //   player->on_ground = true;
-  // }
-  //
 
   if (KEY_PRESSED(J_LEFT)) {
     player->vx = -1;
@@ -106,9 +75,7 @@ void PlayerMovement() {
     player->vx = 0;
   }
 
-  // printf("vy: %d - ground: %d\n", player->vy, player->on_ground);
-
-  if (keys == 0 || KEY_PRESSED(J_DOWN)) {
+  if (keys == 0 || KEY_PRESSED(J_DOWN) || KEY_PRESSED(J_UP)) {
     player->vx = 0;
     SetSpriteAnim(THIS, idle_player, 10);
   } else {
