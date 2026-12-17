@@ -10,4 +10,14 @@ Even tho, I'm having a great time (not easy) following the tutorial and making m
 
 It's not important but I'm using Linux, so I nedded to compile many tools by myself, like: `gbm2c`, `gbr2c`, `gbr2png` and `mod2gbt`, otherwise, `make` will fail.
 
+## Run
+If you have compiled those tools that will fail to run on Linux (not applied on Windows), you just need to set an environment variable with the path of your ZGB and make from the src directory:
+```bash
+# In your shell, eg:
+export ZGB_PATH="$HOME/Applications/bin/ZGB-2023.0/common"
+
+# Inside game_dir/src
+make
+```
+
 _No AI bullshit._
