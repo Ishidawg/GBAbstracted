@@ -5,7 +5,8 @@
 
 // How many sprites, Actual sprites
 // {0, 1}
-const UINT8 walk_enemy[] = {3, 0, 1, 2};
+// const UINT8 walk_enemy[] = {4, 0, 1, 2, 3};
+const UINT8 walk_enemy[] = {2, 0, 2};
 
 typedef struct
 {

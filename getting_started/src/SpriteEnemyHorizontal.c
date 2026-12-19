@@ -4,7 +4,7 @@
 
 // How many sprites, Actual sprites
 // {0, 1}
-const UINT8 walk_enemy_floor[] = {3, 0, 1, 2};
+const UINT8 walk_enemy_floor[] = {2, 0, 1};
 
 typedef struct
 {
@@ -16,7 +16,7 @@ void START()
     // "Transform the value of This.custom_data to *CUSTOM_DATA"
     // ptr data = This.custom_data (CUSTOM_DATA*)
     CUSTOM_DATA *data = (CUSTOM_DATA *)THIS->custom_data;
-    data->vx = 2;
+    data->vx = 1;
 }
 
 void UPDATE()
@@ -28,7 +28,7 @@ void UPDATE()
         data->vx = -data->vx;
     }
 
-    SetSpriteAnim(THIS, walk_enemy_floor, 10);
+    SetSpriteAnim(THIS, walk_enemy_floor, 6);
 }
 
 void DESTROY() {}
