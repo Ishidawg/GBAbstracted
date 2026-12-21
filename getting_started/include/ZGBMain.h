@@ -9,6 +9,8 @@
     _SPRITE_DMG(SpritePlayer, player)                                                              \
     _SPRITE_DMG(SpriteEnemySaw, enemy_saw)                                                         \
     _SPRITE_DMG(SpriteEnemySnail, enemy_snail)                                                     \
+    _SPRITE_DMG(SpriteEnemyStalactite, enemy_stalactite)                                           \
+    _SPRITE_DMG(SpriteItemKey, item_key)                                                           \
     SPRITE_DEF_END
 
 #include "ZGBMain_Init.h"

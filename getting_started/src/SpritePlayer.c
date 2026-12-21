@@ -5,7 +5,7 @@
 #include "SpriteManager.h"
 #include "ZGBMain.h"
 #include <stdbool.h>
-#include <stdio.h>
+#include <stdlib.h>
 
 // Trying again to use the jump formula that uses V0, V, G, T and H
 // but also using the implementation that Alca_tech taught me (even tho I did
@@ -13,7 +13,7 @@
 #define GRAVITY 1
 #define JUMP_INIT_VEL -4
 #define JUMP_FORCE -1
-#define JUMP_FRAMES 8
+#define JUMP_FRAMES 10
 #define MAX_FALL_SPEED 2
 
 #define WALK_SPEED 1
@@ -89,6 +89,7 @@ void PlayerMovement(void)
         break;
     }
     case 2:
+    case 26:
     {
         SetState(StateGame);
     }
@@ -164,8 +165,14 @@ void UPDATE()
 
     SPRITEMANAGER_ITERATE(i, spr)
     {
+        if (spr->type == SpriteItemKey && CheckCollision(THIS, spr))
+        {
+            SetState(StateGame);
+        }
+
         if (spr->type == SpriteEnemySnail || spr->type == SpriteEnemySaw)
         {
+
             if (CheckCollision(THIS, spr))
             {
                 PlayFx(CHANNEL_1, 18, 0x4f, 0xc7, 0xf3, 0x73, 0x86);
