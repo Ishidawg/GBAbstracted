@@ -3,6 +3,7 @@
 
 #define STATES                                                                                     \
     _STATE(StateGame)                                                                              \
+    _STATE(StateTwo)                                                                               \
     STATE_DEF_END
 
 #define SPRITES                                                                                    \

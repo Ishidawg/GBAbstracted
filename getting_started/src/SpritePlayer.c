@@ -5,7 +5,6 @@
 #include "SpriteManager.h"
 #include "ZGBMain.h"
 #include <stdbool.h>
-#include <stdlib.h>
 
 // Trying again to use the jump formula that uses V0, V, G, T and H
 // but also using the implementation that Alca_tech taught me (even tho I did
@@ -167,7 +166,7 @@ void UPDATE()
     {
         if (spr->type == SpriteItemKey && CheckCollision(THIS, spr))
         {
-            SetState(StateGame);
+            SetState(StateTwo);
         }
 
         if (spr->type == SpriteEnemySnail || spr->type == SpriteEnemySaw)
