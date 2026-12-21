@@ -162,7 +162,7 @@ void UPDATE()
 
     SPRITEMANAGER_ITERATE(i, spr)
     {
-        if (spr->type == SpriteEnemyHorizontal || spr->type == SpriteEnemyVertical)
+        if (spr->type == SpriteEnemySnail || spr->type == SpriteEnemySaw)
         {
             if (CheckCollision(THIS, spr))
             {
