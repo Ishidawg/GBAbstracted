@@ -113,10 +113,12 @@ void PlayerMovement(void)
     if (KEY_PRESSED(J_LEFT))
     {
         player->vx = -x_speed;
+        THIS->mirror = V_MIRROR;
     }
     else if (KEY_PRESSED(J_RIGHT))
     {
         player->vx = x_speed;
+        THIS->mirror = NO_MIRROR;
     }
     else
     {
