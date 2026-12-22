@@ -12,11 +12,13 @@
 #define GRAVITY 1
 #define JUMP_INIT_VEL -4
 #define JUMP_FORCE -1
-#define JUMP_FRAMES 10
-#define MAX_FALL_SPEED 2
+#define JUMP_FRAMES 11
+#define MAX_FALL_SPEED 1
 
 #define WALK_SPEED 1
 #define RUN_SPEED 2
+
+#define DAMAGE_FRAMES 120
 
 typedef struct
 {
@@ -25,22 +27,22 @@ typedef struct
     INT8 life;
     INT8 jump_force;
     UINT8 jump_frames;
+    UINT8 damage_frames;
     bool on_ground;
+    bool invencible;
 } CUSTOM_DATA;
 
 // How many sprites, Actual sprites
-const UINT8 idle_player[] = {1, 0};
+const UINT8 idle_player[] = {2, 0, 2};
 const UINT8 walk_player[] = {2, 1, 2};
+const UINT8 jump_player[] = {1, 3};
+const UINT8 damange_player[] = {2, 4, 5};
 
 void PlayerMovement(void)
 {
     CUSTOM_DATA *player = (CUSTOM_DATA *)THIS->custom_data;
 
-    UINT8 movement_scale = 1;
-    if (delta_time == 1)
-    {
-        movement_scale = 2;
-    }
+    UINT8 movement_scale = delta_time == 1 ? 2 : 1;
 
     UINT8 collision;
     UINT8 ground_collision;
@@ -91,6 +93,7 @@ void PlayerMovement(void)
     case 26:
     {
         SetState(StateGame);
+        break;
     }
     default:
         player->on_ground = false;
@@ -125,16 +128,43 @@ void PlayerMovement(void)
         player->vx = 0;
     }
 
-    if (player->vx != 0)
+    if (!player->invencible)
     {
-        SetSpriteAnim(THIS, walk_player, 10);
+        if (player->vx != 0)
+        {
+            SetSpriteAnim(THIS, walk_player, 10);
+        }
+        else if (!player->on_ground)
+        {
+
+            SetSpriteAnim(THIS, jump_player, 1);
+        }
+        else
+        {
+            SetSpriteAnim(THIS, idle_player, 3);
+        }
     }
     else
     {
-        SetSpriteAnim(THIS, idle_player, 10);
+        SetSpriteAnim(THIS, damange_player, 10);
     }
 
-    TranslateSprite(THIS, player->vx << delta_time, 0);
+    TranslateSprite(THIS, player->vx * movement_scale, 0);
+}
+
+void UpdatePlayerDamage(void)
+{
+    CUSTOM_DATA *player = (CUSTOM_DATA *)THIS->custom_data;
+    if (player->damage_frames > 0)
+    {
+        player->invencible = true;
+        player->damage_frames--;
+    }
+    else
+    {
+        player->damage_frames = 0;
+        player->invencible = false;
+    }
 }
 
 void START()
@@ -160,6 +190,7 @@ void UPDATE()
     UINT8 i;
     Sprite *spr;
 
+    UpdatePlayerDamage();
     PlayerMovement();
 
     SPRITEMANAGER_ITERATE(i, spr)
@@ -172,13 +203,13 @@ void UPDATE()
         if (spr->type == SpriteEnemySnail || spr->type == SpriteEnemySaw)
         {
 
-            if (CheckCollision(THIS, spr))
+            if (CheckCollision(THIS, spr) && !player->invencible)
             {
                 PlayFx(CHANNEL_1, 18, 0x4f, 0xc7, 0xf3, 0x73, 0x86);
-
-                SpriteManagerRemove(i);
+                player->damage_frames = DAMAGE_FRAMES;
                 player->life -= 1;
                 UpdateHudLife();
+
                 if (!player->life)
                 {
                     SetState(StateGame);
