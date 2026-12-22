@@ -36,7 +36,7 @@ typedef struct
 const UINT8 idle_player[] = {2, 0, 2};
 const UINT8 walk_player[] = {2, 1, 2};
 const UINT8 jump_player[] = {1, 3};
-const UINT8 damange_player[] = {2, 4, 5};
+const UINT8 damage_player[] = {2, 4, 5};
 
 void PlayerMovement(void)
 {
@@ -146,7 +146,7 @@ void PlayerMovement(void)
     }
     else
     {
-        SetSpriteAnim(THIS, damange_player, 10);
+        SetSpriteAnim(THIS, damage_player, 10);
     }
 
     TranslateSprite(THIS, player->vx * movement_scale, 0);
